@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fornecedores - UseNex CRM</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/usenex.css}" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div th:replace="~{subadmin/layout :: navbar}"></div>
+<div th:replace="~{subadmin/layout :: offcanvas}"></div>
+
+<div class="container-fluid">
+    <div class="row">
+        <aside class="col-lg-2 d-none d-lg-block p-0">
+            <div th:replace="~{subadmin/layout :: sidebar}"></div>
+        </aside>
+        <main class="col-lg-10 p-4">
+            <h1 class="h4 fw-bold mb-3">Gestão de Fornecedores</h1>
+
+            <div th:if="${sucesso}" class="alert alert-success py-2" th:text="${sucesso}"></div>
+            <div th:if="${erro}" class="alert alert-danger py-2" th:text="${erro}"></div>
+
+            <!-- Form Fornecedor -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h2 class="h6 fw-bold mb-3" th:text="${fornecedorForm.id != null ? 'Editar Fornecedor' : 'Cadastrar Fornecedor'}">Fornecedor</h2>
+                    <form th:action="@{/subadmin/fornecedores/salvar}" th:object="${fornecedorForm}" method="post" class="row g-3">
+                        <input type="hidden" th:field="*{id}">
+                        <input type="hidden" th:field="*{endereco.id}">
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Razão Social / Nome *</label>
+                            <input type="text" th:field="*{nome}" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">CPF ou CNPJ *</label>
+                            <input type="text" th:field="*{cnpjCpf}" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Telefone *</label>
+                            <input type="text" th:field="*{telefone}" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">E-mail *</label>
+                            <input type="email" th:field="*{email}" class="form-control" required>
+                        </div>
+
+                        <!-- ViaCEP -->
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold">CEP *</label>
+                            <input type="text" id="cep" th:field="*{endereco.cep}" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Logradouro *</label>
+                            <input type="text" id="logradouro" th:field="*{endereco.logradouro}" class="form-control" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold">Número *</label>
+                            <input type="text" th:field="*{endereco.numero}" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Bairro *</label>
+                            <input type="text" id="bairro" th:field="*{endereco.bairro}" class="form-control" required>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label small fw-semibold">Cidade *</label>
+                            <input type="text" id="cidade" th:field="*{endereco.cidade}" class="form-control" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold">UF *</label>
+                            <input type="text" id="uf" th:field="*{endereco.uf}" maxlength="2" class="form-control text-uppercase" required>
+                        </div>
+
+                        <div class="col-12 d-flex justify-content-end gap-2">
+                            <a th:if="${fornecedorForm.id != null}" th:href="@{/subadmin/fornecedores}" class="btn btn-outline-secondary">Cancelar</a>
+                            <button type="submit" class="btn btn-usenex px-4">Salvar Fornecedor</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tabela Fornecedores -->
+            <div class="card border-0 shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Nome / Razão Social</th>
+                                <th>CPF/CNPJ</th>
+                                <th>Telefone</th>
+                                <th>E-mail</th>
+                                <th>Cidade/UF</th>
+                                <th class="text-end">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="f : ${fornecedores}">
+                                <td class="fw-medium" th:text="${f.nome}"></td>
+                                <td th:text="${f.cnpjCpf}"></td>
+                                <td th:text="${f.telefone}"></td>
+                                <td th:text="${f.email}"></td>
+                                <td th:text="${f.endereco.cidade} + '/' + ${f.endereco.uf}"></td>
+                                <td class="text-end">
+                                    <a th:href="@{/subadmin/fornecedores(editarId=${f.id})}" class="btn btn-sm btn-outline-primary">Editar</a>
+                                    <form th:action="@{/subadmin/fornecedores/excluir/{id}(id=${f.id})}" method="post" class="d-inline"
+                                          onsubmit="return confirm('Excluir este fornecedor?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(fornecedores)}">
+                                <td colspan="6" class="text-center text-muted py-4">Nenhum fornecedor cadastrado.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/viacep.js}"></script>
+</body>
+</html>

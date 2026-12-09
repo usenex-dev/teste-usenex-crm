@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serviços - UseNex CRM</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/usenex.css}" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div th:replace="~{subadmin/layout :: navbar}"></div>
+<div th:replace="~{subadmin/layout :: offcanvas}"></div>
+
+<div class="container-fluid">
+    <div class="row">
+        <aside class="col-lg-2 d-none d-lg-block p-0">
+            <div th:replace="~{subadmin/layout :: sidebar}"></div>
+        </aside>
+        <main class="col-lg-10 p-4">
+            <h1 class="h4 fw-bold mb-3">Gestão de Serviços</h1>
+
+            <div th:if="${sucesso}" class="alert alert-success py-2" th:text="${sucesso}"></div>
+            <div th:if="${erro}" class="alert alert-danger py-2" th:text="${erro}"></div>
+
+            <!-- Form Serviço -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h2 class="h6 fw-bold mb-3" th:text="${servicoForm.id != null ? 'Editar Serviço' : 'Cadastrar Serviço'}">Serviço</h2>
+                    <form th:action="@{/subadmin/servicos/salvar}" th:object="${servicoForm}" method="post" class="row g-3">
+                        <input type="hidden" th:field="*{id}">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Nome do Serviço *</label>
+                            <input type="text" th:field="*{nome}" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Unidade de Medida *</label>
+                            <select th:field="*{unidadeMedida}" class="form-select" required>
+                                <option th:each="u : ${unidades}" th:value="${u}" th:text="${u.descricao}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Preço (R$) *</label>
+                            <input type="number" step="0.01" th:field="*{preco}" class="form-control" required>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label small fw-semibold">Descrição</label>
+                            <input type="text" th:field="*{descricao}" class="form-control" placeholder="Detalhes do serviço">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Taxa de Deslocamento (R$)</label>
+                            <input type="number" step="0.01" th:field="*{deslocamento}" class="form-control" placeholder="0.00">
+                        </div>
+                        <div class="col-12 d-flex justify-content-end gap-2">
+                            <a th:if="${servicoForm.id != null}" th:href="@{/subadmin/servicos}" class="btn btn-outline-secondary">Cancelar</a>
+                            <button type="submit" class="btn btn-usenex px-4">Salvar Serviço</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tabela Serviços -->
+            <div class="card border-0 shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Serviço</th>
+                                <th>Descrição</th>
+                                <th>Unidade</th>
+                                <th>Preço</th>
+                                <th>Deslocamento</th>
+                                <th class="text-end">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="s : ${servicos}">
+                                <td class="fw-medium" th:text="${s.nome}"></td>
+                                <td th:text="${s.descricao}"></td>
+                                <td><span class="badge bg-secondary" th:text="${s.unidadeMedida.descricao}"></span></td>
+                                <td th:text="'R$ ' + ${#numbers.formatDecimal(s.preco, 1, 'POINT', 2, 'COMMA')}"></td>
+                                <td th:text="'R$ ' + ${#numbers.formatDecimal(s.deslocamento, 1, 'POINT', 2, 'COMMA')}"></td>
+                                <td class="text-end">
+                                    <a th:href="@{/subadmin/servicos(editarId=${s.id})}" class="btn btn-sm btn-outline-primary">Editar</a>
+                                    <form th:action="@{/subadmin/servicos/excluir/{id}(id=${s.id})}" method="post" class="d-inline"
+                                          onsubmit="return confirm('Excluir este serviço?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(servicos)}">
+                                <td colspan="6" class="text-center text-muted py-4">Nenhum serviço cadastrado.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

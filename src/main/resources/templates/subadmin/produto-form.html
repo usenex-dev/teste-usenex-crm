@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Produto - UseNex CRM</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/usenex.css}" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div th:replace="~{subadmin/layout :: navbar}"></div>
+<div th:replace="~{subadmin/layout :: offcanvas}"></div>
+
+<div class="container-fluid">
+    <div class="row">
+        <aside class="col-lg-2 d-none d-lg-block p-0">
+            <div th:replace="~{subadmin/layout :: sidebar}"></div>
+        </aside>
+        <main class="col-lg-10 p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h1 class="h4 fw-bold mb-0" th:text="${produto.id != null ? 'Editar Produto' : 'Novo Produto'}">Produto</h1>
+                <a th:href="@{/subadmin/produtos}" class="btn btn-outline-secondary btn-sm">Voltar</a>
+            </div>
+
+            <div th:if="${erro}" class="alert alert-danger py-2" th:text="${erro}"></div>
+
+            <form th:action="@{/subadmin/produtos/salvar}" th:object="${produto}" method="post" class="card border-0 shadow-sm p-4">
+                <input type="hidden" th:field="*{id}">
+
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label class="form-label small fw-semibold">Nome do Produto *</label>
+                        <input type="text" th:field="*{nome}" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Unidade de Medida *</label>
+                        <select th:field="*{unidadeMedida}" class="form-select" required>
+                            <option th:each="u : ${unidades}" th:value="${u}" th:text="${u.descricao}"></option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Descrição</label>
+                        <textarea th:field="*{descricao}" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Preço Unitário (R$) *</label>
+                        <input type="number" step="0.01" th:field="*{preco}" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Quantidade Atual em Estoque *</label>
+                        <input type="number" step="0.001" th:field="*{quantidade}" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Estoque Mínimo (Gatilho Alerta) *</label>
+                        <input type="number" step="0.001" th:field="*{estoqueMinimo}" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Data de Validade</label>
+                        <input type="date" th:field="*{validade}" class="form-control">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Dias Alerta Validade (Gatilho RF12)</label>
+                        <input type="number" th:field="*{diasAlertaValidade}" class="form-control" placeholder="15">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Data de Fabricação</label>
+                        <input type="date" th:field="*{dataFabricacao}" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Fornecedor (opcional)</label>
+                        <select name="fornecedorId" class="form-select">
+                            <option value="">Nenhum fornecedor vinculado</option>
+                            <option th:each="f : ${fornecedores}" th:value="${f.id}" th:text="${f.nome}"
+                                    th:selected="${produto.fornecedor != null and produto.fornecedor.id == f.id}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a th:href="@{/subadmin/produtos}" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-usenex px-4">Salvar Produto</button>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark usenex-navbar px-3 sticky-top">
+    <div class="container-fluid">
+        <button class="btn btn-outline-light btn-sm d-lg-none me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuAdmin">
+            Menu
+        </button>
+        <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/admin/painel}">
+            <img th:src="@{/img/logo-usenex.png}" alt="UseNex" height="34">
+        </a>
+        <div class="d-flex align-items-center gap-3">
+            <span class="badge badge-usenex d-none d-sm-inline" th:text="${usuario.perfil.descricao}">Admin-Master</span>
+            <span class="text-light small d-none d-md-inline" th:text="${usuario.username}">NexAdmin Use</span>
+            <form th:action="@{/logout}" method="post" class="m-0">
+                <button type="submit" class="btn btn-outline-light btn-sm">Sair</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div th:fragment="sidebar" class="bg-dark text-white p-3 h-100" style="background-color: #0D0D0F !important; min-height: calc(100vh - 60px);">
+    <p class="text-uppercase small text-secondary fw-semibold mb-3">Admin-Master</p>
+    <ul class="nav nav-pills flex-column gap-1">
+        <li class="nav-item">
+            <a th:href="@{/admin/painel}" class="nav-link text-white"
+               th:classappend="${menuAtivo == 'painel'} ? 'btn-usenex' : ''">Início</a>
+        </li>
+        <li class="nav-item">
+            <a th:href="@{/admin/segmentos}" class="nav-link text-white"
+               th:classappend="${menuAtivo == 'segmentos'} ? 'btn-usenex' : ''">Segmentos</a>
+        </li>
+        <li class="nav-item">
+            <a th:href="@{/admin/contas}" class="nav-link text-white"
+               th:classappend="${menuAtivo == 'contas'} ? 'btn-usenex' : ''">Contas / Empresas</a>
+        </li>
+        <li class="nav-item">
+            <a th:href="@{/admin/subadmins}" class="nav-link text-white"
+               th:classappend="${menuAtivo == 'subadmins'} ? 'btn-usenex' : ''">Acessos Sub-Admin</a>
+        </li>
+        <li class="nav-item">
+            <a th:href="@{/admin/pix/configuracao}" class="nav-link text-white"
+               th:classappend="${menuAtivo == 'pix-config'} ? 'btn-usenex' : ''">Configuração PIX</a>
+        </li>
+        <li class="nav-item">
+            <a th:href="@{/admin/pix/cobrancas}" class="nav-link text-white"
+               th:classappend="${menuAtivo == 'pix-cobrancas'} ? 'btn-usenex' : ''">Cobranças PIX</a>
+        </li>
+        <li class="nav-item">
+            <a th:href="@{/admin/relatorios}" class="nav-link text-white"
+               th:classappend="${menuAtivo == 'relatorios'} ? 'btn-usenex' : ''">Relatórios por Segmento</a>
+        </li>
+    </ul>
+</div>
+
+<div th:fragment="offcanvas" class="offcanvas offcanvas-start bg-dark text-white" tabindex="-1" id="menuAdmin" style="background-color: #0D0D0F !important;">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title">UseNex Admin</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body p-0">
+        <div th:replace="~{admin/layout :: sidebar}"></div>
+    </div>
+</div>
+
+</body>
+</html>

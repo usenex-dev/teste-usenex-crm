@@ -1,0 +1,121 @@
+:root {
+    --usenex-bg-dark: #000000;
+    --usenex-bg-surface-dark: #0D0D0F;
+    --usenex-primary: #7B2CBF;
+    --usenex-primary-light: #9D4EDD;
+    --usenex-gradient: linear-gradient(135deg, #7B2CBF 0%, #9D4EDD 100%);
+    --usenex-text-light: #FFFFFF;
+    --usenex-text-muted: #E0E0E0;
+    --usenex-surface-light: #FFFFFF;
+    --usenex-surface-ice: #F8F9FA;
+    --usenex-warning: #FFC107;
+    --usenex-danger: #DC3545;
+    --usenex-success: #198754;
+}
+
+body.usenex-dark {
+    background-color: var(--usenex-bg-dark);
+    color: var(--usenex-text-light);
+    min-height: 100vh;
+}
+
+/* Splash Screen */
+.splash-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--usenex-bg-dark);
+    padding: 1.5rem;
+}
+
+.splash-logo {
+    max-width: 340px;
+    width: 85%;
+    animation: fadeInScale 1.2s ease-out forwards;
+}
+
+.splash-progress {
+    width: 240px;
+    height: 4px;
+    background-color: #1f1f24;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 2rem;
+}
+
+.splash-progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--usenex-gradient);
+    animation: loadProgress 2.4s ease-in-out forwards;
+}
+
+@keyframes fadeInScale {
+    0% { opacity: 0; transform: scale(0.92); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes loadProgress {
+    0% { width: 0%; }
+    100% { width: 100%; }
+}
+
+/* Login Card */
+.login-card {
+    background-color: var(--usenex-bg-surface-dark);
+    border: 1px solid rgba(157, 78, 221, 0.35);
+    border-radius: 1rem;
+    box-shadow: 0 0 32px rgba(123, 44, 191, 0.2);
+}
+
+.login-logo {
+    max-width: 230px;
+    width: 100%;
+}
+
+.form-control.usenex-input {
+    background-color: #16161A;
+    border: 1px solid #2D2D35;
+    color: var(--usenex-text-light);
+}
+
+.form-control.usenex-input:focus {
+    background-color: #16161A;
+    color: var(--usenex-text-light);
+    border-color: var(--usenex-primary-light);
+    box-shadow: 0 0 0 0.25rem rgba(157, 78, 221, 0.25);
+}
+
+.form-control.usenex-input::placeholder {
+    color: #8A8A98;
+}
+
+.btn-usenex {
+    background: var(--usenex-gradient);
+    border: none;
+    color: var(--usenex-text-light);
+    font-weight: 600;
+    transition: opacity 0.2s ease, transform 0.1s ease;
+}
+
+.btn-usenex:hover, .btn-usenex:focus {
+    color: var(--usenex-text-light);
+    opacity: 0.92;
+}
+
+.btn-usenex:active {
+    transform: scale(0.99);
+}
+
+/* Navbar / Sidebar */
+.usenex-navbar {
+    background-color: var(--usenex-bg-surface-dark);
+    border-bottom: 1px solid rgba(157, 78, 221, 0.3);
+}
+
+.badge-usenex {
+    background: var(--usenex-gradient);
+    color: var(--usenex-text-light);
+}

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark usenex-navbar px-3 sticky-top">
+    <div class="container-fluid">
+        <button class="btn btn-outline-light btn-sm d-lg-none me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuSubAdmin">
+            Menu
+        </button>
+        <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/subadmin/painel}">
+            <img th:src="@{/img/logo-usenex.png}" alt="UseNex" height="34">
+        </a>
+        <div class="d-flex align-items-center gap-3">
+            <!-- Badge de Notificações de Exclusões (RF08) -->
+            <a th:href="@{/subadmin/notificacoes}" class="btn btn-outline-light btn-sm position-relative" title="Notificações de Exclusão">
+                🔔 Notificações
+                <span th:if="${totalNaoLidos != null and totalNaoLidos > 0}"
+                      class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                      th:text="${totalNaoLidos}">0</span>
+            </a>
+
+            <span class="badge badge-usenex" th:text="${usuario.perfil.descricao}">Sub-Admin</span>
+            <span class="text-light small d-none d-md-inline" th:text="${usuario.username}">usuario</span>
+            <form th:action="@{/logout}" method="post" class="m-0">
+                <button type="submit" class="btn btn-outline-light btn-sm">Sair</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div th:fragment="sidebar" class="bg-dark text-white p-3 h-100" style="background-color: #0D0D0F !important; min-height: calc(100vh - 60px);">
+    <p class="text-uppercase small text-secondary fw-semibold mb-3">Painel da Empresa</p>
+    <ul class="nav nav-pills flex-column gap-1">
+        <li class="nav-item">
+            <a th:href="@{/subadmin/painel}" class="nav-link text-white"
+               th:classappend="${menuAtivo == 'painel'} ? 'btn-usenex' : ''">Visão Geral</a>
+        </li>
+        <li class="nav-item">
+            <a th:href="@{/pdv}" class="nav-link text-white"
+               th:classappend="${menuAtivo == 'pdv'} ? 'btn-usenex' : ''">🛒 Caixa / PDV</a>
+        </li>
+        <li class="nav-item">
+            <a th:href="@{/pdv/historico}" class="nav-link text-white"
+               th:classappend="${menuAtivo == 'historico'} ? 'btn-usenex' : ''">Histórico de Vendas</a>
+        </li>
+        <li class="nav-item">
+            <a th:href="@{/subadmin/promocoes}" class="nav-link text-white"
+               th:classappend="${menuAtivo == 'promocoes'} ? 'btn-usenex' : ''">Promoções & WhatsApp</a>
+        </li>
+        <li class="nav-item">
+            <a th:href="@{/subadmin/notificacoes}" class="nav-link text-white d-flex justify-content-between align-items-center"
+               th:classappend="${menuAtivo == 'notificacoes'} ? 'btn-usenex' : ''">
+                <span>Auditoria de Exclusões</span>
+                <span th:if="${totalNaoLidos != null and totalNaoLidos > 0}" class="badge bg-danger" th:text="${totalNaoLidos}"></span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a th:href="@{/subadmin/funcionarios}" class="nav-link text-white"
+               th:classappend="${menuAtivo == 'funcionarios'} ? 'btn-usenex' : ''">Funcionários & Permissões</a>
+        </li>
+        <li class="nav-item">
+            <a th:href="@{/subadmin/fornecedores}" class="nav-link text-white"
+               th:classappend="${menuAtivo == 'fornecedores'} ? 'btn-usenex' : ''">Fornecedores</a>
+        </li>
+        <li class="nav-item">
+            <a th:href="@{/subadmin/produtos}" class="nav-link text-white"
+               th:classappend="${menuAtivo == 'produtos'} ? 'btn-usenex' : ''">Produtos & Estoque</a>
+        </li>
+        <li class="nav-item">
+            <a th:href="@{/subadmin/servicos}" class="nav-link text-white"
+               th:classappend="${menuAtivo == 'servicos'} ? 'btn-usenex' : ''">Serviços</a>
+        </li>
+        <li class="nav-item">
+            <a th:href="@{/subadmin/clientes}" class="nav-link text-white"
+               th:classappend="${menuAtivo == 'clientes'} ? 'btn-usenex' : ''">Clientes</a>
+        </li>
+    </ul>
+</div>
+
+<div th:fragment="offcanvas" class="offcanvas offcanvas-start bg-dark text-white" tabindex="-1" id="menuSubAdmin" style="background-color: #0D0D0F !important;">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title">UseNex CRM</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body p-0">
+        <div th:replace="~{subadmin/layout :: sidebar}"></div>
+    </div>
+</div>
+
+</body>
+</html>

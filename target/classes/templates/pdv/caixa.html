@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caixa / PDV - UseNex CRM</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/usenex.css}" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark usenex-navbar px-3 sticky-top">
+    <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/pdv}">
+            <img th:src="@{/img/logo-usenex.png}" alt="UseNex" height="32">
+            <span class="fs-6 fw-bold text-white d-none d-sm-inline">Frente de Caixa (PDV)</span>
+        </a>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge badge-usenex" th:text="${usuario.perfil.descricao}">Vendedor</span>
+            <span class="text-light small d-none d-md-inline" th:text="${usuario.username}">usuario</span>
+            <a th:href="@{/subadmin/painel}" class="btn btn-outline-light btn-sm"
+               th:if="${usuario.perfil.name() == 'SUB_ADMIN' or usuario.perfil.name() == 'GERENTE'}">Painel Geral</a>
+            <a th:href="@{/pdv/historico}" class="btn btn-outline-light btn-sm">Histórico</a>
+            <form th:action="@{/logout}" method="post" class="m-0">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Sair</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<main class="container-fluid py-4 px-3 px-md-4">
+    <div th:if="${erro}" class="alert alert-danger py-2" th:text="${erro}"></div>
+
+    <div class="row g-3">
+        <!-- Coluna da Esquerda: Seleção de Itens -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm p-3 mb-3">
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Cliente</label>
+                        <select id="selectCliente" class="form-select">
+                            <option value="">Cliente Balcão (Não identificado)</option>
+                            <option th:each="c : ${clientes}" th:value="${c.id}" th:text="${c.nome} + ' (' + ${c.telefone} + ')'"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Forma de Pagamento</label>
+                        <select id="selectPagamento" class="form-select">
+                            <option th:each="fp : ${formasPagamento}" th:value="${fp}" th:text="${fp.descricao}"
+                                    th:selected="${fp.name() == 'PIX'}"></option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Adicionar Produto / Serviço -->
+            <div class="card border-0 shadow-sm p-3">
+                <h2 class="h6 fw-bold mb-3">Adicionar Item</h2>
+                <div class="row g-2 mb-3">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Tipo</label>
+                        <select id="tipoItemSelect" class="form-select">
+                            <option value="PRODUTO">Produto</option>
+                            <option value="SERVICO">Serviço</option>
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold">Item</label>
+                        <select id="itemSelect" class="form-select">
+                            <option value="">Selecione um produto...</option>
+                            <option th:each="p : ${produtos}" th:value="${p.id}"
+                                    th:data-tipo="'PRODUTO'"
+                                    th:data-nome="${p.nome}"
+                                    th:data-preco="${p.preco}"
+                                    th:data-estoque="${p.quantidade}"
+                                    th:text="${p.nome} + ' - R$ ' + ${#numbers.formatDecimal(p.preco, 1, 'POINT', 2, 'COMMA')} + ' (Estoque: ' + ${p.quantidade} + ')'"></option>
+                        </select>
+                        <div id="hiddenServicos" class="d-none">
+                            <option th:each="s : ${servicos}" th:value="${s.id}"
+                                    th:data-tipo="'SERVICO'"
+                                    th:data-nome="${s.nome}"
+                                    th:data-preco="${s.preco}"
+                                    th:data-estoque="9999"
+                                    th:text="${s.nome} + ' - R$ ' + ${#numbers.formatDecimal(s.preco, 1, 'POINT', 2, 'COMMA')}"></option>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Qtd</label>
+                        <input type="number" id="itemQtd" class="form-control" value="1" min="0.001" step="any">
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="button" id="btnAdicionarItem" class="btn btn-usenex w-100">+ Inserir</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="tabelaItens">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Item</th>
+                                <th>Tipo</th>
+                                <th class="text-center">Qtd</th>
+                                <th class="text-end">Preço Unit.</th>
+                                <th class="text-end">Subtotal</th>
+                                <th class="text-end">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpoItens">
+                            <tr id="linhaVazia">
+                                <td colspan="6" class="text-center text-muted py-4">Nenhum item adicionado no caixa.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Coluna da Direita: Totalizador e Checkout -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm p-4">
+                <h2 class="h5 fw-bold mb-3">Resumo da Venda</h2>
+
+                <div class="d-flex justify-content-between mb-2 fs-6">
+                    <span class="text-muted">Subtotal:</span>
+                    <span class="fw-semibold" id="labelSubtotal">R$ 0,00</span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-muted">Desconto (R$)</label>
+                    <div class="input-group">
+                        <span class="input-group-text">R$</span>
+                        <input type="number" id="inputDesconto" class="form-control" value="0.00" min="0.00" step="0.01">
+                    </div>
+                    <small id="avisoAlcada" class="small text-warning d-none">
+                        ⚠️ Desconto superior a 5% (Alçada RF19). Autorização necessária.
+                    </small>
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <span class="fs-5 fw-bold">TOTAL:</span>
+                    <span class="display-6 fw-bold text-success" id="labelTotal">R$ 0,00</span>
+                </div>
+
+                <form id="formCheckout" th:action="@{/pdv/finalizar}" method="post">
+                    <input type="hidden" name="vendaJson" id="vendaJson">
+                    <button type="button" id="btnFinalizar" class="btn btn-usenex w-100 py-3 fs-5 fw-bold">
+                        Concluir Venda
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Modal de Autorização de Desconto (RF19 - Opção 2) -->
+<div class="modal fade" id="modalAutorizacao" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning bg-opacity-25 border-warning">
+                <h5 class="modal-title h6 text-dark fw-bold">🔒 Autorização de Desconto (Alçada RF19)</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted mb-3">
+                    O desconto aplicado ultrapassa a alçada padrão de 5% permitida para o vendedor.
+                    Informe a credencial de um <strong>Gerente</strong> ou <strong>Sub-admin</strong> para liberar:
+                </p>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Login / E-mail do Autorizador *</label>
+                    <input type="text" id="loginAut" class="form-control" placeholder="gerente@empresa.com">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Senha do Autorizador *</label>
+                    <input type="password" id="senhaAut" class="form-control" placeholder="Senha do Gerente">
+                </div>
+                <div id="erroModalAut" class="text-danger small d-none">Preencha login e senha do autorizador.</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-sm btn-usenex" id="btnConfirmarAutorizacao">Autorizar e Finalizar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const perfilUsuario = /*[[${usuario.perfil.name()}]]*/ 'VENDEDOR';
+    /*]]>*/
+
+    let itensVenda = [];
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const tipoSelect = document.getElementById("tipoItemSelect");
+        const itemSelect = document.getElementById("itemSelect");
+        const hiddenServicos = document.getElementById("hiddenServicos");
+        const inputDesconto = document.getElementById("inputDesconto");
+        const btnAdicionar = document.getElementById("btnAdicionarItem");
+        const btnFinalizar = document.getElementById("btnFinalizar");
+        const modalAut = new bootstrap.Modal(document.getElementById("modalAutorizacao"));
+        const btnConfirmarAut = document.getElementById("btnConfirmarAutorizacao");
+
+        // Salvar cópia original das opções de produtos
+        const optionsProdutos = Array.from(itemSelect.children);
+        const optionsServicos = Array.from(hiddenServicos.children);
+
+        tipoSelect.addEventListener("change", function () {
+            itemSelect.innerHTML = "";
+            const isProd = tipoSelect.value === "PRODUTO";
+            const lista = isProd ? optionsProdutos : optionsServicos;
+            lista.forEach(opt => itemSelect.appendChild(opt.cloneNode(true)));
+        });
+
+        btnAdicionar.addEventListener("click", function () {
+            const opt = itemSelect.selectedOptions[0];
+            if (!opt || !opt.value) {
+                alert("Selecione um produto ou serviço.");
+                return;
+            }
+
+            const qtd = parseFloat(document.getElementById("itemQtd").value);
+            if (isNaN(qtd) || qtd <= 0) {
+                alert("Informe uma quantidade válida.");
+                return;
+            }
+
+            const estoque = parseFloat(opt.dataset.estoque);
+            if (opt.dataset.tipo === "PRODUTO" && qtd > estoque) {
+                alert(`Estoque insuficiente! Disponível: ${estoque}`);
+                return;
+            }
+
+            const preco = parseFloat(opt.dataset.preco);
+            const subtotal = qtd * preco;
+
+            itensVenda.push({
+                id: parseInt(opt.value),
+                tipo: opt.dataset.tipo,
+                nome: opt.dataset.nome,
+                quantidade: qtd,
+                precoUnitario: preco,
+                subtotal: subtotal
+            });
+
+            atualizarTabela();
+        });
+
+        inputDesconto.addEventListener("input", recalcularTotais);
+
+        btnFinalizar.addEventListener("click", function () {
+            if (itensVenda.length === 0) {
+                alert("Adicione pelo menos um item ao caixa.");
+                return;
+            }
+
+            const subtotal = calcularSubtotal();
+            const desconto = parseFloat(inputDesconto.value) || 0;
+            const percentual = subtotal > 0 ? (desconto / subtotal) * 100 : 0;
+
+            // Se for VENDEDOR e desconto > 5%, abre modal de autorização
+            if (perfilUsuario === "VENDEDOR" && percentual > 5.0) {
+                modalAut.show();
+            } else {
+                submeterVenda(null, null);
+            }
+        });
+
+        btnConfirmarAut.addEventListener("click", function () {
+            const l = document.getElementById("loginAut").value.trim();
+            const s = document.getElementById("senhaAut").value.trim();
+            const err = document.getElementById("erroModalAut");
+            if (!l || !s) {
+                err.classList.remove("d-none");
+                return;
+            }
+            err.classList.add("d-none");
+            modalAut.hide();
+            submeterVenda(l, s);
+        });
+
+        function submeterVenda(loginAut, senhaAut) {
+            const subtotal = calcularSubtotal();
+            const desconto = parseFloat(inputDesconto.value) || 0;
+            const total = Math.max(0, subtotal - desconto);
+
+            const payload = {
+                clienteId: document.getElementById("selectCliente").value ? parseInt(document.getElementById("selectCliente").value) : null,
+                formaPagamento: document.getElementById("selectPagamento").value,
+                subtotal: subtotal,
+                desconto: desconto,
+                valorTotal: total,
+                loginAutorizador: loginAut,
+                senhaAutorizador: senhaAut,
+                itens: itensVenda
+            };
+
+            document.getElementById("vendaJson").value = JSON.stringify(payload);
+            document.getElementById("formCheckout").submit();
+        }
+
+        function calcularSubtotal() {
+            return itensVenda.reduce((acc, item) => acc + item.subtotal, 0);
+        }
+
+        function recalcularTotais() {
+            const subtotal = calcularSubtotal();
+            const desconto = parseFloat(inputDesconto.value) || 0;
+            const total = Math.max(0, subtotal - desconto);
+
+            document.getElementById("labelSubtotal").textContent = "R$ " + subtotal.toFixed(2).replace(".", ",");
+            document.getElementById("labelTotal").textContent = "R$ " + total.toFixed(2).replace(".", ",");
+
+            const percentual = subtotal > 0 ? (desconto / subtotal) * 100 : 0;
+            const aviso = document.getElementById("avisoAlcada");
+            if (perfilUsuario === "VENDEDOR" && percentual > 5.0) {
+                aviso.classList.remove("d-none");
+            } else {
+                aviso.classList.add("d-none");
+            }
+        }
+
+        window.removerItem = function (index) {
+            itensVenda.splice(index, 1);
+            atualizarTabela();
+        };
+
+        function atualizarTabela() {
+            const tbody = document.getElementById("corpoItens");
+            tbody.innerHTML = "";
+
+            if (itensVenda.length === 0) {
+                tbody.innerHTML = '<tr id="linhaVazia"><td colspan="6" class="text-center text-muted py-4">Nenhum item adicionado no caixa.</td></tr>';
+            } else {
+                itensVenda.forEach((it, idx) => {
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td class="fw-semibold">${it.nome}</td>
+                        <td><span class="badge ${it.tipo === 'PRODUTO' ? 'bg-primary' : 'bg-info text-dark'}">${it.tipo}</span></td>
+                        <td class="text-center">${it.quantidade}</td>
+                        <td class="text-end">R$ ${it.precoUnitario.toFixed(2).replace(".", ",")}</td>
+                        <td class="text-end fw-bold">R$ ${it.subtotal.toFixed(2).replace(".", ",")}</td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="removerItem(${idx})">&times;</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            recalcularTotais();
+        }
+    });
+</script>
+</body>
+</html>
